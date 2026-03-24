@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{% block title %}Mirror Science Academy{% endblock %}</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] } } }
+  }
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+
+/* Background floating orbs */
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(30px) scale(1.02)}}
+@keyframes float2{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-35px) scale(1.03)}}
+.animate-float{animation:float 16s ease-in-out infinite}
+.animate-float2{animation:float2 18s ease-in-out infinite}
+
+/* Mind-blowing Dashboard Header – dark premium */
+.glass-nav{
+    background:linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #3730a3 50%, #4c1d95 100%);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    position:relative;
+    border-bottom:1px solid rgba(255,255,255,.12);
+    box-shadow:0 25px 50px -12px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.08) inset;
+}
+.glass-nav::before{
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+    height:4px;
+    background:linear-gradient(90deg, #818cf8, #22d3ee, #a78bfa, #f472b6, #818cf8);
+    background-size:300% 100%;
+    animation:headerRainbow 6s linear infinite;
+    opacity:.9;
+}
+@keyframes headerRainbow{
+    0%{background-position:0% 0}
+    100%{background-position:300% 0}
+}
+.glass-nav::after{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+    pointer-events:none;
+}
+
+.header-logo-wrap{
+    display:inline-flex;
+    align-items:center;
+    gap:.7rem;
+    padding:.4rem .75rem .4rem .5rem;
+    border-radius:1.25rem;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.15);
+    transition:transform .3s, box-shadow .3s;
+}
+.header-logo-wrap:hover{
+    transform:translateY(-2px) scale(1.02);
+    box-shadow:0 0 40px rgba(129,140,248,.4), 0 8px 32px rgba(0,0,0,.3);
+    background:rgba(255,255,255,.12);
+}
+.logo-icon{
+    width:44px;
+    height:44px;
+    border-radius:.9rem;
+    background:linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #c084fc 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:1.2rem;
+    box-shadow:0 0 24px rgba(129,140,248,.5), 0 4px 12px rgba(0,0,0,.2);
+    animation:logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse{
+    0%,100%{box-shadow:0 0 24px rgba(129,140,248,.5), 0 4px 12px rgba(0,0,0,.2)}
+    50%{box-shadow:0 0 36px rgba(167,139,250,.6), 0 4px 16px rgba(0,0,0,.25)}
+}
+.logo-glow{
+    color:#fff !important;
+    text-shadow:0 0 30px rgba(255,255,255,.4);
+    letter-spacing:-0.03em;
+    font-weight:800;
+    background:linear-gradient(135deg, #e0e7ff, #c7d2fe, #a5b4fc);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+}
+
+.nav-link{
+    position:relative;
+    transition:transform .25s, color .25s, background .25s;
+    font-weight:600;
+    font-size:.9rem;
+    padding:.5rem .65rem;
+    border-radius:.6rem;
+    color:rgba(255,255,255,.85);
+}
+.nav-link:hover{
+    background:rgba(255,255,255,.15);
+    color:#fff;
+}
+.nav-link::before{
+    content:"";
+    position:absolute;
+    bottom:4px;
+    left:50%;
+    transform:translateX(-50%);
+    width:0;
+    height:2px;
+    background:linear-gradient(90deg,#a5b4fc,#22d3ee);
+    border-radius:999px;
+    transition:width .3s;
+}
+.nav-link:hover::before,.nav-link.active::before{width:75%}
+.nav-link:hover{transform:translateY(-2px)}
+.nav-link.active{
+    color:#fff;
+    background:rgba(255,255,255,.2);
+}
+
+.header-logout-btn{
+    background:linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+    box-shadow:0 4px 20px rgba(244,63,94,.4);
+}
+.header-logout-btn:hover{
+    box-shadow:0 0 30px rgba(244,63,94,.5), 0 6px 24px rgba(244,63,94,.35);
+    transform:scale(1.05);
+}
+
+.mobile-nav-link{
+    padding:.75rem 1rem;
+    border-radius:.75rem;
+    font-weight:600;
+    color:rgba(30,27,75,.9);
+    transition:background .2s, color .2s;
+}
+.mobile-nav-link:hover{
+    background:rgba(79,70,229,.15);
+    color:#3730a3;
+}
+#mobile-menu{
+    background:linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(248,250,252,.98) 100%);
+}
+
+#mobile-menu:not(.hidden){
+    animation:dropdown .4s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+@keyframes dropdown{
+    from{opacity:0; transform:translateY(-8px) scale(0.98)}
+    to{opacity:1; transform:translateY(0) scale(1)}
+}
+
+/* Global glass card (optional use in child pages) */
+.glass-card-global{
+    background:rgba(255,255,255,.78);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    border-radius:1.5rem;
+    border:1px solid rgba(255,255,255,.5);
+    box-shadow:0 25px 60px -15px rgba(79,70,229,.2), 0 0 0 1px rgba(255,255,255,.4) inset;
+    transition:transform .35s, box-shadow .35s;
+}
+.glass-card-global:hover{ box-shadow:0 32px 70px -12px rgba(79,70,229,.28); }
+
+/* Main content inputs */
+.main input,.main select,.main textarea{
+    width:100%;
+    padding:.85rem 1.15rem;
+    border-radius:1rem;
+    border:1px solid #cbd5e1;
+    background:rgba(255,255,255,.9);
+    transition:border-color .2s, box-shadow .2s, transform .2s;
+    font-family:inherit;
+}
+.main input:focus,.main select:focus,.main textarea:focus{
+    outline:none;
+    border-color:#6366f1;
+    box-shadow:0 0 0 4px rgba(99,102,241,.2);
+    transform:scale(1.005);
+}
+
+/* Page enter fade */
+@keyframes pageIn{ from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:translateY(0) } }
+.main > * { animation: pageIn 0.5s ease-out; }
+</style>
+
+{% block extra_css %}{% endblock %}
+</head>
+
+<body class="min-h-screen antialiased relative overflow-x-hidden font-sans text-slate-800" style="background: linear-gradient(145deg, #eef2ff 0%, #e0e7ff 25%, #dbeafe 50%, #e0f2fe 75%, #f0f9ff 100%);">
+
+<!-- Background orbs -->
+<div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+    <div class="absolute w-[720px] h-[720px] bg-indigo-400/25 blur-[150px] rounded-full -top-48 -left-48 animate-float"></div>
+    <div class="absolute w-[640px] h-[640px] bg-cyan-400/22 blur-[140px] rounded-full -bottom-48 -right-48 animate-float2"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-violet-300/15 blur-[100px] rounded-full"></div>
+</div>
+
+<header class="fixed top-0 left-0 right-0 z-50 glass-nav">
+<nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+<a href="{% url 'core:home' %}" class="header-logo-wrap no-underline">
+    <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
+    <span class="logo-glow font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 bg-clip-text text-transparent">Mirror Science Academy</span>
+</a>
+
+<div class="hidden lg:flex items-center gap-0.5">
+<a href="{% url 'core:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Dashboard</a>
+<a href="{% url 'core:teacher_list' %}" class="nav-link {% if 'teacher' in request.path %}active{% endif %}">Teachers</a>
+<a href="{% url 'core:student_list' %}" class="nav-link {% if 'student' in request.path %}active{% endif %}">Students</a>
+<a href="{% url 'core:challan_list' %}" class="nav-link {% if 'challan' in request.path %}active{% endif %}">Challans</a>
+<a href="{% url 'core:salary_report' %}" class="nav-link {% if 'salary' in request.path %}active{% endif %}">Salary</a>
+<a href="{% url 'core:monthly_records' %}" class="nav-link {% if request.resolver_match.url_name == 'monthly_records' %}active{% endif %}">Records</a>
+<a href="{% url 'core:finance_dashboard' %}" class="nav-link {% if 'finance' in request.path %}active{% endif %}">Finance</a>
+<a href="{% url 'core:subject_list' %}" class="nav-link {% if 'subject' in request.path %}active{% endif %}">Subjects</a>
+<a href="{% url 'core:staff_list' %}" class="nav-link {% if 'staff' in request.path %}active{% endif %}">Staff</a>
+<a href="{% url 'core:grade_list' %}" class="nav-link {% if 'grade' in request.path %}active{% endif %}">Grades</a>
+</div>
+
+<div class="flex items-center gap-3">
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'admin_logout_fix' %}" class="m-0">
+{% csrf_token %}
+<button type="submit" class="px-5 py-2.5 rounded-xl font-semibold text-white shadow-lg transition-all duration-250 hover:scale-[1.03] hover:shadow-xl header-logout-btn">
+<i class="fas fa-sign-out-alt mr-2 text-sm opacity-90"></i>Logout
+</button>
+</form>
+{% else %}
+<a href="{% url 'core:login' %}" class="px-5 py-2.5 rounded-xl font-semibold text-white shadow-lg transition-all duration-250 hover:scale-[1.03] hover:shadow-xl header-logout-btn" style="background:linear-gradient(135deg,#4f46e5,#6366f1);box-shadow:0 4px 20px rgba(79,70,229,.4);text-decoration:none;display:inline-flex;align-items:center;">
+<i class="fas fa-sign-in-alt mr-2 text-sm opacity-90"></i>Login
+</a>
+{% endif %}
+
+<button id="mobile-menu-btn" type="button" class="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-white/90 hover:bg-white/20 transition" aria-label="Menu">
+<i class="fas fa-bars text-xl"></i>
+</button>
+</div>
+
+</nav>
+
+<div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-xl">
+<div class="px-6 py-5 flex flex-col gap-1">
+<a href="{% url 'core:home' %}" class="mobile-nav-link">Dashboard</a>
+<a href="{% url 'core:teacher_list' %}" class="mobile-nav-link">Teachers</a>
+<a href="{% url 'core:student_list' %}" class="mobile-nav-link">Students</a>
+<a href="{% url 'core:challan_list' %}" class="mobile-nav-link">Challans</a>
+<a href="{% url 'core:salary_report' %}" class="mobile-nav-link">Salary</a>
+<a href="{% url 'core:monthly_records' %}" class="mobile-nav-link">Records</a>
+<a href="{% url 'core:finance_dashboard' %}" class="mobile-nav-link">Finance</a>
+<a href="{% url 'core:subject_list' %}" class="mobile-nav-link">Subjects</a>
+<a href="{% url 'core:staff_list' %}" class="mobile-nav-link">Staff</a>
+<a href="{% url 'core:grade_list' %}" class="mobile-nav-link">Grades</a>
+</div>
+</div>
+</header>
+
+<main class="main pt-24">
+{% block content %}{% endblock %}
+</main>
+
+<script>
+document.getElementById('mobile-menu-btn').addEventListener('click', function(){
+document.getElementById('mobile-menu').classList.toggle('hidden');
+});
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

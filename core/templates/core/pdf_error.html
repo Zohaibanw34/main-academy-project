@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}PDF Error – Mirror Science Academy{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden flex items-center justify-center py-16 px-6 bg-gradient-to-br from-indigo-100 via-blue-50 to-sky-100">
+
+    <!-- Floating cinematic lights -->
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-[650px] h-[650px] bg-indigo-400/20 blur-[140px] rounded-full -top-40 -left-40 animate-float"></div>
+        <div class="absolute w-[600px] h-[600px] bg-blue-400/20 blur-[140px] rounded-full -bottom-40 -right-40 animate-float2"></div>
+    </div>
+
+    <div class="relative w-full max-w-2xl z-10">
+
+        <div class="glass-card overflow-hidden">
+
+            <!-- Header -->
+            <div class="profile-header text-white py-16 px-10 text-center relative overflow-hidden">
+                <div class="shine"></div>
+
+                <!-- rotating rings -->
+                <div class="absolute inset-0 opacity-15 pointer-events-none">
+                    <div class="absolute top-[-40%] left-[-40%] w-[140%] h-[140%] border-4 border-white/20 rounded-full animate-spin-slow"></div>
+                    <div class="absolute bottom-[-50%] right-[-50%] w-[160%] h-[160%] border-2 border-white/15 rounded-full animate-spin-reverse"></div>
+                </div>
+
+                <div class="relative z-10">
+                    <div class="icon-big mb-8">
+                        <i class="fas fa-file-pdf text-6xl"></i>
+                    </div>
+
+                    <h1 class="text-4xl md:text-5xl font-black drop-shadow-lg">
+                        PDF Generation Failed
+                    </h1>
+
+                    <p class="mt-4 text-blue-100 text-xl">
+                        We hit a small bump while preparing your challan
+                    </p>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-12 text-center space-y-8">
+                <p class="text-xl text-slate-700">
+                    Don't worry — this is usually temporary.<br>
+                    Your data is completely safe.
+                </p>
+
+                {% if message %}
+                <div class="bg-rose-50 border-l-4 border-rose-500 p-6 rounded-xl text-left">
+                    <strong class="text-rose-700 block mb-2">Error details</strong>
+                    <div class="text-rose-900">{{ message }}</div>
+                </div>
+                {% endif %}
+
+                <a href="{% url 'core:challan_list' %}" class="btn-primary inline-flex items-center gap-3">
+                    <i class="fas fa-arrow-left"></i> Back to Challan Management
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<style>
+.glass-card{background:rgba(255,255,255,.75); backdrop-filter:blur(25px); border-radius:1.5rem; border:1px solid rgba(255,255,255,.4); box-shadow:0 30px 80px -20px rgba(79,70,229,.25)}
+.profile-header{background:linear-gradient(135deg,#4f46e5,#2563eb)}
+.shine{position:absolute; inset:0; background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent); animation:shine 7s infinite}
+@keyframes shine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+
+.btn-primary{background:linear-gradient(135deg,#4f46e5,#2563eb); color:white; padding:1rem 2rem; border-radius:1rem; font-weight:700; box-shadow:0 15px 40px rgba(79,70,229,.35)}
+
+.icon-big{width:120px;height:120px;border-radius:999px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin:auto;border:1px solid rgba(255,255,255,.4)}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(40px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+.animate-float{animation:float 14s infinite ease-in-out}
+.animate-float2{animation:float2 16s infinite ease-in-out}
+
+.animate-spin-slow{animation:spin 60s linear infinite}
+.animate-spin-reverse{animation:spin 70s linear infinite reverse}
+</style>
+
+{% endblock %}

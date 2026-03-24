@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login – Mirror Science Academy{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-6rem)] flex items-center justify-center py-12 px-4 relative overflow-hidden">
+
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-[700px] h-[700px] bg-indigo-400/20 blur-[160px] rounded-full -top-60 -left-40 animate-float"></div>
+        <div class="absolute w-[600px] h-[600px] bg-violet-400/15 blur-[140px] rounded-full -bottom-60 -right-40 animate-float2"></div>
+    </div>
+
+    <div class="w-full max-w-md relative z-10">
+        <div class="login-card">
+            <div class="login-card-header">
+                <div class="login-icon-wrap">
+                    <i class="fas fa-graduation-cap text-2xl text-white"></i>
+                </div>
+                <h1 class="login-title">Admin Login</h1>
+                <p class="login-subtitle">Mirror Science Academy</p>
+            </div>
+
+            <form method="post" class="login-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                {% if form.non_field_errors %}
+                <div class="login-error">
+                    {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="login-field">
+                    <label for="id_username" class="login-label">Username</label>
+                    <input type="text" name="username" id="id_username" autofocus autocomplete="username" required
+                           class="login-input"
+                           placeholder="Enter your username"
+                           value="{{ form.username.value|default:'' }}">
+                    {% if form.username.errors %}
+                    <p class="login-field-error">{{ form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="login-field">
+                    <label for="id_password" class="login-label">Password</label>
+                    <input type="password" name="password" id="id_password" autocomplete="current-password" required
+                           class="login-input"
+                           placeholder="Enter your password">
+                    {% if form.password.errors %}
+                    <p class="login-field-error">{{ form.password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Sign in
+                </button>
+            </form>
+
+            <p class="login-footer">Use your Django admin / staff credentials.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(30px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+.animate-float{animation:float 14s ease-in-out infinite}
+.animate-float2{animation:float2 16s ease-in-out infinite}
+
+.login-card{
+    background:rgba(255,255,255,.88);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    border-radius:1.75rem;
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 32px 64px -12px rgba(79,70,229,.25), 0 0 0 1px rgba(255,255,255,.5) inset;
+    overflow:hidden;
+}
+.login-card-header{
+    background:linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #3730a3 100%);
+    padding:2.5rem 2rem;
+    text-align:center;
+    position:relative;
+}
+.login-card-header::after{
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+    height:4px;
+    background:linear-gradient(90deg, #818cf8, #22d3ee, #a78bfa);
+    opacity:.9;
+}
+.login-icon-wrap{
+    width:64px;
+    height:64px;
+    margin:0 auto 1rem;
+    border-radius:1rem;
+    background:linear-gradient(135deg, #818cf8, #a78bfa);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 12px 28px rgba(0,0,0,.3);
+}
+.login-title{
+    font-size:1.75rem;
+    font-weight:800;
+    color:#fff;
+    margin:0;
+    letter-spacing:-0.02em;
+}
+.login-subtitle{
+    font-size:.95rem;
+    color:rgba(255,255,255,.85);
+    margin:.35rem 0 0;
+}
+.login-form{
+    padding:2rem 2rem 1.5rem;
+}
+.login-error{
+    background:#fef2f2;
+    color:#b91c1c;
+    padding:.75rem 1rem;
+    border-radius:.75rem;
+    font-size:.875rem;
+    font-weight:600;
+    margin-bottom:1.25rem;
+    border:1px solid #fecaca;
+}
+.login-field{
+    margin-bottom:1.25rem;
+}
+.login-label{
+    display:block;
+    font-size:.8rem;
+    font-weight:700;
+    color:#475569;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    margin-bottom:.4rem;
+}
+.login-input{
+    width:100%;
+    padding:.9rem 1.1rem;
+    border:2px solid #e2e8f0;
+    border-radius:1rem;
+    font-size:1rem;
+    font-family:inherit;
+    transition:border-color .2s, box-shadow .2s;
+}
+.login-input:focus{
+    outline:none;
+    border-color:#6366f1;
+    box-shadow:0 0 0 4px rgba(99,102,241,.2);
+}
+.login-input::placeholder{
+    color:#94a3b8;
+}
+.login-field-error{
+    font-size:.8rem;
+    color:#dc2626;
+    margin-top:.35rem;
+}
+.login-btn{
+    width:100%;
+    padding:1rem 1.5rem;
+    margin-top:.5rem;
+    font-size:1.05rem;
+    font-weight:700;
+    color:#fff;
+    background:linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #4338ca 100%);
+    border:none;
+    border-radius:1rem;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 12px 28px rgba(79,70,229,.4);
+    transition:transform .25s, box-shadow .25s;
+}
+.login-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 16px 36px rgba(79,70,229,.45);
+}
+.login-footer{
+    text-align:center;
+    font-size:.8rem;
+    color:#64748b;
+    padding:0 2rem 2rem;
+    margin:0;
+}
+</style>
+{% endblock %}

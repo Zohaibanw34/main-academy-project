@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – Mirror Science Academy{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden py-8 md:py-16 px-4 md:px-6">
+
+    <!-- Rich background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+        <div class="absolute w-[800px] h-[800px] bg-indigo-500/20 blur-[180px] rounded-full -top-60 -left-60 animate-float"></div>
+        <div class="absolute w-[700px] h-[700px] bg-cyan-400/18 blur-[160px] rounded-full -bottom-80 -right-60 animate-float2"></div>
+        <div class="absolute w-[500px] h-[500px] bg-violet-400/15 blur-[120px] rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-float-slow"></div>
+        <!-- Subtle grid -->
+        <div class="absolute inset-0 bg-[linear-gradient(rgba(79,70,229,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(79,70,229,.03)_1px,transparent_1px)] bg-[size:64px_64px]"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto relative z-10 space-y-14 md:space-y-20">
+
+        <!-- HERO – wow moment -->
+        <section class="text-center relative">
+            <div class="hero-spotlight"></div>
+            <p class="hero-badge">Admin Dashboard</p>
+            <h1 class="hero-title">
+                <span class="hero-word hero-word-1">Mirror</span>
+                <span class="hero-word hero-word-2">Science</span>
+                <span class="hero-word hero-word-3">Academy</span>
+            </h1>
+            <p class="hero-tagline">Play–8th & 9th–12th • Everything at a glance</p>
+            <div class="hero-line"></div>
+        </section>
+
+        <!-- PLAY TO 8 -->
+        <section class="home-section">
+            <h2 class="section-head section-head-indigo">
+                <span class="section-head-bar"></span>
+                Playgroup to Grade 8
+            </h2>
+            <div class="stat-grid">
+                <a href="{% url 'core:student_list' %}?grade=" class="stat-card-home stat-card-1">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-indigo"><i class="fas fa-user-graduate"></i></div>
+                        <p class="stat-label">Students</p>
+                        <p class="stat-num">{{ play_to_8.student_count }}</p>
+                    </div>
+                </a>
+                <a href="{% url 'core:teacher_list' %}" class="stat-card-home stat-card-2">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-blue"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <p class="stat-label">Teachers</p>
+                        <p class="stat-num">{{ play_to_8.teacher_count }}</p>
+                    </div>
+                </a>
+                <a href="{% url 'core:grade_list' %}" class="stat-card-home stat-card-3">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-emerald"><i class="fas fa-layer-group"></i></div>
+                        <p class="stat-label">Grades</p>
+                        <p class="stat-num">{{ play_to_8.grade_count }}</p>
+                    </div>
+                </a>
+                <a href="{% url 'core:challan_list' %}?unpaid=1" class="stat-card-home stat-card-4">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-amber"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <p class="stat-label">Unpaid</p>
+                        <p class="stat-num">{{ play_to_8.unpaid_count }}</p>
+                    </div>
+                </a>
+                <div class="stat-card-home stat-card-5">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-violet"><i class="fas fa-wallet"></i></div>
+                        <p class="stat-label">Fee Due</p>
+                        <p class="stat-num">Rs {{ play_to_8.unpaid_sum|floatformat:0 }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9th to 12th / 2nd Year -->
+        <section class="home-section">
+            <h2 class="section-head section-head-emerald">
+                <span class="section-head-bar"></span>
+                9th to 12th / 2nd Year
+            </h2>
+            <div class="stat-grid stat-grid-second">
+                <a href="{% url 'core:student_list' %}" class="stat-card-home stat-card-s2-1">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-emerald"><i class="fas fa-user-graduate"></i></div>
+                        <p class="stat-label">Students</p>
+                        <p class="stat-num stat-num-green">{{ section_9_to_12.student_count }}</p>
+                    </div>
+                </a>
+                <a href="{% url 'core:teacher_list' %}" class="stat-card-home stat-card-s2-2">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-teal"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <p class="stat-label">Teachers</p>
+                        <p class="stat-num stat-num-green">{{ section_9_to_12.teacher_count }}</p>
+                    </div>
+                </a>
+                <a href="{% url 'core:grade_list' %}" class="stat-card-home stat-card-s2-3">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-cyan"><i class="fas fa-layer-group"></i></div>
+                        <p class="stat-label">Grades</p>
+                        <p class="stat-num stat-num-green">{{ section_9_to_12.grade_count }}</p>
+                    </div>
+                </a>
+                <a href="{% url 'core:challan_list' %}?unpaid=1" class="stat-card-home stat-card-s2-4">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-amber"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <p class="stat-label">Unpaid</p>
+                        <p class="stat-num stat-num-green">{{ section_9_to_12.unpaid_count }}</p>
+                    </div>
+                </a>
+                <div class="stat-card-home stat-card-s2-5">
+                    <div class="stat-card-glow"></div>
+                    <div class="stat-card-inner">
+                        <div class="stat-icon-wrap stat-icon-violet"><i class="fas fa-wallet"></i></div>
+                        <p class="stat-label">Fee Due</p>
+                        <p class="stat-num stat-num-green">Rs {{ section_9_to_12.unpaid_sum|floatformat:0 }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Access – command strip -->
+        <section class="home-section">
+            <h3 class="quick-access-title">Quick Access</h3>
+            <div class="quick-grid">
+                <a href="{% url 'core:challan_list' %}" class="quick-tile quick-tile-indigo"><i class="fas fa-file-invoice-dollar"></i><span>Challans</span></a>
+                <a href="{% url 'core:student_list' %}" class="quick-tile quick-tile-slate"><i class="fas fa-user-graduate"></i><span>Students</span></a>
+                <a href="{% url 'core:teacher_list' %}" class="quick-tile quick-tile-slate"><i class="fas fa-chalkboard-teacher"></i><span>Teachers</span></a>
+                <a href="{% url 'core:salary_report' %}" class="quick-tile quick-tile-emerald"><i class="fas fa-money-bill-wave"></i><span>Salary</span></a>
+                <a href="{% url 'core:finance_dashboard' %}" class="quick-tile quick-tile-teal"><i class="fas fa-wallet"></i><span>Finance</span></a>
+                <a href="{% url 'core:exams_page' %}" class="quick-tile quick-tile-purple"><i class="fas fa-graduation-cap"></i><span>Exams</span></a>
+            </div>
+        </section>
+
+        <p class="text-center text-slate-500/90 text-sm font-medium pt-4">
+            Mirror Science Academy • {{ today|date:"F Y" }}
+        </p>
+
+    </div>
+</div>
+
+<style>
+/* Background motion */
+@keyframes float { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(40px) scale(1.03)} }
+@keyframes float2 { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-45px) scale(1.02)} }
+@keyframes float-slow { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.1)} }
+.animate-float{animation:float 14s ease-in-out infinite}
+.animate-float2{animation:float2 16s ease-in-out infinite}
+.animate-float-slow{animation:float-slow 20s ease-in-out infinite}
+
+/* Hero */
+.hero-spotlight{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:min(90vw, 600px);
+    height:280px;
+    background:radial-gradient(ellipse, rgba(99,102,241,.25) 0%, rgba(79,70,229,.1) 40%, transparent 70%);
+    pointer-events:none;
+}
+.hero-badge{
+    display:inline-block;
+    font-size:.7rem;
+    font-weight:800;
+    letter-spacing:.25em;
+    color:#6366f1;
+    margin-bottom:1rem;
+    padding:.35rem 1rem;
+    border-radius:999px;
+    background:rgba(99,102,241,.15);
+    border:1px solid rgba(99,102,241,.3);
+    animation:heroBadgeIn .8s ease-out;
+}
+.hero-title{
+    font-size:clamp(2.5rem, 8vw, 4.5rem);
+    font-weight:900;
+    line-height:1.1;
+    letter-spacing:-0.04em;
+    margin:0;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:.15em .3em;
+}
+.hero-word{
+    display:inline-block;
+    background:linear-gradient(135deg, #312e81 0%, #4f46e5 25%, #6366f1 50%, #818cf8 75%, #a5b4fc 100%);
+    background-size:200% 200%;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    animation:heroGradient 8s ease infinite;
+}
+.hero-word-1{ animation-delay:0s; }
+.hero-word-2{ animation-delay:.15s; }
+.hero-word-3{ animation-delay:.3s; }
+@keyframes heroGradient{
+    0%,100%{ background-position:0% 50% }
+    50%{ background-position:100% 50% }
+}
+@keyframes heroBadgeIn{
+    from{ opacity:0; transform:translateY(-10px) }
+    to{ opacity:1; transform:translateY(0) }
+}
+.hero-tagline{
+    margin-top:1.25rem;
+    font-size:1.2rem;
+    font-weight:600;
+    color:#475569;
+    animation:heroBadgeIn .8s .2s ease-out both;
+}
+.hero-line{
+    width:120px;
+    height:4px;
+    margin:1.5rem auto 0;
+    border-radius:999px;
+    background:linear-gradient(90deg, transparent, #6366f1, #22d3ee, transparent);
+    animation:heroBadgeIn .8s .4s ease-out both;
+}
+
+/* Sections */
+.home-section{ position:relative; }
+.section-head{
+    font-size:1.6rem;
+    font-weight:800;
+    color:#1e293b;
+    margin-bottom:1.5rem;
+    display:flex;
+    align-items:center;
+    gap:.75rem;
+}
+.section-head-bar{
+    width:5px;
+    height:2.2rem;
+    border-radius:999px;
+    box-shadow:0 4px 14px currentColor;
+}
+.section-head-indigo .section-head-bar{ background:linear-gradient(180deg,#6366f1,#4f46e5); color:rgba(99,102,241,.4); }
+.section-head-emerald .section-head-bar{ background:linear-gradient(180deg,#10b981,#059669); color:rgba(5,150,105,.4); }
+
+/* Stat cards – glass + glow + stagger */
+.stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
+    gap:1.25rem;
+}
+@media (min-width:1024px){ .stat-grid{ grid-template-columns:repeat(5, 1fr); } }
+.stat-card-home{
+    position:relative;
+    border-radius:1.5rem;
+    overflow:hidden;
+    background:rgba(255,255,255,.75);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 25px 50px -12px rgba(79,70,229,.18);
+    transition:transform .35s, box-shadow .35s;
+}
+.stat-card-home:hover{ transform:translateY(-8px) scale(1.02); box-shadow:0 32px 60px -10px rgba(79,70,229,.3); }
+.stat-card-glow{
+    position:absolute;
+    inset:-2px;
+    border-radius:inherit;
+    opacity:0;
+    transition:opacity .35s;
+    background:linear-gradient(135deg, rgba(99,102,241,.2), rgba(34,211,238,.15));
+}
+.stat-card-home:hover .stat-card-glow{ opacity:1; }
+.stat-card-inner{
+    position:relative;
+    z-index:5;
+    padding:1.75rem 1.5rem;
+    text-align:center;
+}
+.stat-icon-wrap{
+    width:4rem;
+    height:4rem;
+    margin:0 auto 1rem;
+    border-radius:1.1rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:1.4rem;
+    box-shadow:0 12px 28px -8px rgba(0,0,0,.25);
+    transition:transform .35s;
+}
+.stat-card-home:hover .stat-icon-wrap{ transform:scale(1.12) rotate(-3deg); }
+.stat-icon-indigo{ background:linear-gradient(135deg,#6366f1,#4f46e5); }
+.stat-icon-blue{ background:linear-gradient(135deg,#3b82f6,#2563eb); }
+.stat-icon-emerald{ background:linear-gradient(135deg,#10b981,#059669); }
+.stat-icon-teal{ background:linear-gradient(135deg,#14b8a6,#0d9488); }
+.stat-icon-cyan{ background:linear-gradient(135deg,#06b6d4,#0891b2); }
+.stat-icon-amber{ background:linear-gradient(135deg,#f59e0b,#d97706); }
+.stat-icon-violet{ background:linear-gradient(135deg,#8b5cf6,#7c3aed); }
+.stat-label{ font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#64748b; }
+.stat-num{ font-size:2rem; font-weight:800; color:#3730a3; margin-top:.25rem; }
+.stat-num-green{ color:#065f46; }
+@media (min-width:768px){ .stat-num{ font-size:2.25rem; } }
+.stat-card-1{ animation:cardIn .6s .05s both; }
+.stat-card-2{ animation:cardIn .6s .1s both; }
+.stat-card-3{ animation:cardIn .6s .15s both; }
+.stat-card-4{ animation:cardIn .6s .2s both; }
+.stat-card-5{ animation:cardIn .6s .25s both; }
+.stat-card-s2-1{ animation:cardIn .6s .35s both; }
+.stat-card-s2-2{ animation:cardIn .6s .4s both; }
+.stat-card-s2-3{ animation:cardIn .6s .45s both; }
+.stat-card-s2-4{ animation:cardIn .6s .5s both; }
+.stat-card-s2-5{ animation:cardIn .6s .55s both; }
+@keyframes cardIn{
+    from{ opacity:0; transform:translateY(24px) }
+    to{ opacity:1; transform:translateY(0) }
+}
+
+/* Quick access */
+.quick-access-title{
+    font-size:1.5rem;
+    font-weight:800;
+    color:#1e293b;
+    text-align:center;
+    margin-bottom:1.5rem;
+}
+.quick-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:1rem;
+}
+@media (min-width:640px){ .quick-grid{ grid-template-columns:repeat(3, 1fr); } }
+@media (min-width:1024px){ .quick-grid{ grid-template-columns:repeat(6, 1fr); } }
+.quick-tile{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:.6rem;
+    padding:1.5rem 1rem;
+    border-radius:1.25rem;
+    font-weight:700;
+    color:#fff;
+    box-shadow:0 20px 40px -15px rgba(0,0,0,.2);
+    transition:transform .3s, box-shadow .3s;
+}
+.quick-tile:hover{ transform:translateY(-10px); box-shadow:0 28px 50px -12px rgba(0,0,0,.3); }
+.quick-tile i{ font-size:1.75rem; opacity:.95; }
+.quick-tile-indigo{ background:linear-gradient(135deg,#6366f1,#4f46e5); }
+.quick-tile-slate{ background:linear-gradient(135deg,#475569,#334155); }
+.quick-tile-emerald{ background:linear-gradient(135deg,#10b981,#059669); }
+.quick-tile-teal{ background:linear-gradient(135deg,#14b8a6,#0d9488); }
+.quick-tile-purple{ background:linear-gradient(135deg,#8b5cf6,#7c3aed); }
+.quick-tile:hover{ filter:brightness(1.08); }
+</style>
+{% endblock %}

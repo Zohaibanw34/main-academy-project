@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Monthly Records – {{ period_month_name }} {{ period_year }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden py-12 md:py-16 px-4 md:px-6">
+
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-[650px] h-[650px] bg-indigo-400/18 blur-[140px] rounded-full -top-40 -left-40 animate-float"></div>
+        <div class="absolute w-[600px] h-[600px] bg-blue-400/16 blur-[140px] rounded-full -bottom-40 -right-40 animate-float2"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto relative z-10 space-y-10">
+
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-800 tracking-tight">Monthly Records</h1>
+                <p class="text-lg text-slate-600 mt-2">Fee & salary for {{ period_month_name }} {{ period_year }}</p>
+            </div>
+        </div>
+
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h3 class="text-xl font-bold flex items-center gap-3 relative z-10">
+                    <i class="fas fa-calendar-alt"></i>
+                    Select Month & Year
+                </h3>
+            </div>
+
+            <form method="get" class="p-6 flex flex-wrap gap-5 items-end">
+                <div>
+                    <label class="label">Month</label>
+                    <select name="m" class="input">
+                        {% for m_val, m_label in month_options %}
+                        <option value="{{ m_val }}" {% if period_month == m_val %}selected{% endif %}>{{ m_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="label">Year</label>
+                    <input type="number" name="y" value="{{ period_year }}" class="input">
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-arrow-right mr-2"></i> Load
+                </button>
+            </form>
+        </div>
+
+        <!-- Report Summary – overview for the month -->
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-2xl font-bold relative z-10 flex items-center gap-3">
+                    <i class="fas fa-chart-pie"></i>
+                    Report Summary – {{ period_month_name }} {{ period_year }}
+                </h2>
+                <p class="text-blue-100/90 mt-1 relative z-10">Overview of students, fees and salaries</p>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="summary-card">
+                        <p class="summary-label">Total students (challans)</p>
+                        <p class="summary-value">{{ total_students_with_challans }}</p>
+                    </div>
+                    <div class="summary-card">
+                        <p class="summary-label">Total fee (month)</p>
+                        <p class="summary-value">Rs. {{ total_fee_this_month|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card stat-green">
+                        <p class="summary-label">Fee paid</p>
+                        <p class="summary-value">{{ fee_paid_count }}</p>
+                        <p class="summary-sub">Rs. {{ fee_paid_sum|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card stat-amber">
+                        <p class="summary-label">Fee pending</p>
+                        <p class="summary-value">{{ fee_unpaid_count }}</p>
+                        <p class="summary-sub">Rs. {{ fee_pending_sum|floatformat:0 }}</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="summary-card stat-green">
+                        <p class="summary-label">Salaries given</p>
+                        <p class="summary-value">{{ salary_given_count_total }}</p>
+                        <p class="summary-sub">Rs. {{ salary_given_sum_total|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card stat-amber">
+                        <p class="summary-label">Salaries pending</p>
+                        <p class="summary-value">{{ salary_pending_count_total }}</p>
+                        <p class="summary-sub">Rs. {{ salary_pending_sum_total|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card summary-muted">
+                        <p class="summary-label">Play to 8th</p>
+                        <p class="summary-sub">Given: {{ salary_given_count_play_to_8 }} (Rs. {{ salary_given_sum_play_to_8|floatformat:0 }})</p>
+                        <p class="summary-sub">Pending: {{ salary_pending_count_play_to_8 }} (Rs. {{ salary_pending_sum_play_to_8|floatformat:0 }})</p>
+                    </div>
+                    <div class="summary-card summary-muted">
+                        <p class="summary-label">9th–12th + Staff</p>
+                        <p class="summary-sub">Given: {{ salary_given_count_9_12_and_staff }} (Rs. {{ salary_given_sum_9_12_and_staff|floatformat:0 }})</p>
+                        <p class="summary-sub">Pending: {{ salary_pending_count_9_12_and_staff }} (Rs. {{ salary_pending_sum_9_12_and_staff|floatformat:0 }})</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-6 border-t border-slate-200">
+                    <div class="summary-card">
+                        <p class="summary-label">Academy share (30%)</p>
+                        <p class="summary-value">Rs. {{ academy_share_this_month|floatformat:0 }}</p>
+                        <p class="summary-sub">From total fee this month</p>
+                    </div>
+                    <div class="summary-card stat-amber">
+                        <p class="summary-label">Academy spending</p>
+                        <p class="summary-value">Rs. {{ total_spendings|floatformat:0 }}</p>
+                        <p class="summary-sub">Used from academy share</p>
+                    </div>
+                    <div class="summary-card stat-green">
+                        <p class="summary-label">Remaining (academy)</p>
+                        <p class="summary-value">Rs. {{ remaining_academy|floatformat:0 }}</p>
+                        <p class="summary-sub">Left from academy share</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Academy spending (from academy share) – breakdown -->
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-xl md:text-2xl font-bold relative z-10 flex items-center gap-3">
+                    <i class="fas fa-wallet"></i>
+                    Academy spending (from academy share)
+                </h2>
+                <p class="text-blue-100/90 mt-1 relative z-10">{{ period_month_name }} {{ period_year }} – Total: Rs. {{ total_spendings|floatformat:0 }} • Remaining: Rs. {{ remaining_academy|floatformat:0 }}</p>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                    <div class="summary-card summary-muted">
+                        <p class="summary-label">Principal charges</p>
+                        <p class="summary-value">Rs. {{ academy_expense.principal_charges|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card summary-muted">
+                        <p class="summary-label">Bills</p>
+                        <p class="summary-value">Rs. {{ academy_expense.bills|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card summary-muted">
+                        <p class="summary-label">Ink charges</p>
+                        <p class="summary-value">Rs. {{ academy_expense.ink_charges|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card summary-muted">
+                        <p class="summary-label">Pages charges</p>
+                        <p class="summary-value">Rs. {{ academy_expense.pages_charges|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card summary-muted">
+                        <p class="summary-label">Other charges</p>
+                        <p class="summary-value">Rs. {{ academy_expense.other_charges|floatformat:0 }}</p>
+                    </div>
+                    <div class="summary-card stat-amber">
+                        <p class="summary-label">Total spending</p>
+                        <p class="summary-value">Rs. {{ total_spendings|floatformat:0 }}</p>
+                    </div>
+                </div>
+                {% if academy_expense.notes %}
+                <p class="text-slate-600 text-sm"><strong>Notes:</strong> {{ academy_expense.notes }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-2xl font-bold relative z-10">Student Fee – {{ period_month_name }} {{ period_year }}</h2>
+            </div>
+
+            <div class="p-8">
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="stat-card stat-green">
+                        <p>Paid</p>
+                        <h3>{{ fee_paid_count }}</h3>
+                        <span>Rs. {{ fee_paid_sum|floatformat:0 }}</span>
+                    </div>
+
+                    <div class="stat-card stat-amber">
+                        <p>Pending</p>
+                        <h3>{{ fee_unpaid_count }}</h3>
+                        <span>Rs. {{ fee_pending_sum|floatformat:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Grade</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in challans_list %}
+                            <tr>
+                                <td>{{ c.student.first_name }} {{ c.student.last_name }}</td>
+                                <td>{{ c.student.grade.name }}</td>
+                                <td>Rs. {{ c.amount|floatformat:0 }}</td>
+                                <td>
+                                    <span class="badge {% if c.paid %}badge-green{% else %}badge-amber{% endif %}">
+                                        {{ c.paid|yesno:"Paid,Pending" }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salary – Play to 8th -->
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header panel-header-indigo px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-xl md:text-2xl font-bold relative z-10">Salary – Play to 8th Teachers</h2>
+                <p class="text-blue-100/90 mt-1 relative z-10">{{ period_month_name }} {{ period_year }}</p>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="table-wrap">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Teacher</th>
+                                <th>Amount (Rs.)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in salary_play_to_8 %}
+                            <tr>
+                                <td class="font-semibold">{{ item.teacher.name }}</td>
+                                <td>{% if item.amount is not None %}{{ item.amount|floatformat:0 }}{% else %}—{% endif %}</td>
+                                <td><span class="badge {% if item.is_paid %}badge-green{% else %}badge-amber{% endif %}">{{ item.is_paid|yesno:"Given,Pending" }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-slate-500 text-center py-6">No Play–8th teachers or no salary entered for this month.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salary – 9th to 12th -->
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header panel-header-emerald px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-xl md:text-2xl font-bold relative z-10">Salary – 9th to 12th / 2nd Year Teachers</h2>
+                <p class="text-emerald-100/90 mt-1 relative z-10">{{ period_month_name }} {{ period_year }}</p>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="table-wrap">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Teacher</th>
+                                <th>Amount (Rs.)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in salary_9_to_12 %}
+                            <tr>
+                                <td class="font-semibold">{{ item.teacher.name }}</td>
+                                <td>{% if item.amount is not None %}{{ item.amount|floatformat:0 }}{% else %}—{% endif %}</td>
+                                <td><span class="badge {% if item.is_paid %}badge-green{% else %}badge-amber{% endif %}">{{ item.is_paid|yesno:"Given,Pending" }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-slate-500 text-center py-6">No 9th–12th teachers or no salary entered for this month.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staff salary -->
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-xl md:text-2xl font-bold relative z-10">Staff Salary</h2>
+                <p class="text-blue-100/90 mt-1 relative z-10">{{ period_month_name }} {{ period_year }}</p>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="table-wrap">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Staff</th>
+                                <th>Amount (Rs.)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in staff_with_salary %}
+                            <tr>
+                                <td class="font-semibold">{{ item.staff.name }}</td>
+                                <td>{{ item.amount|floatformat:0 }}</td>
+                                <td><span class="badge {% if item.is_paid %}badge-green{% else %}badge-amber{% endif %}">{{ item.is_paid|yesno:"Given,Pending" }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-slate-500 text-center py-6">No staff salary entered for this month.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(40px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+.animate-float{animation:float 14s infinite ease-in-out}
+.animate-float2{animation:float2 16s infinite ease-in-out}
+.glass-panel{background:rgba(255,255,255,.78);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.5);box-shadow:0 25px 60px -15px rgba(79,70,229,.2)}
+.panel-header{background:linear-gradient(135deg,#4f46e5,#2563eb);position:relative;overflow:hidden}
+.panel-shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(255,255,255,.3),transparent);animation:panelShine 8s infinite}
+@keyframes panelShine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+.label{display:block;font-weight:600;margin-bottom:.4rem;color:#475569}
+.input{padding:.75rem 1rem;border:1px solid #cbd5e1;border-radius:.75rem;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,#4f46e5,#2563eb);color:white;padding:.75rem 1.5rem;border-radius:.9rem;font-weight:700}
+.stat-card{padding:1.25rem;border-radius:1rem;border:1px solid #e2e8f0}
+.stat-card h3{font-size:1.75rem;font-weight:800}
+.stat-green{background:#ecfdf5}
+.stat-amber{background:#fffbeb}
+.summary-card{padding:1rem 1.25rem;border-radius:1rem;border:1px solid #e2e8f0;background:white}
+.summary-label{font-size:.8rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:.35rem}
+.summary-value{font-size:1.5rem;font-weight:800;color:#0f172a}
+.summary-sub{font-size:.85rem;color:#475569;margin-top:.2rem}
+.summary-card.stat-green{background:#ecfdf5}
+.summary-card.stat-amber{background:#fffbeb}
+.summary-card.summary-muted{background:#f8fafc}
+.table-wrap{overflow:auto;border-radius:1rem;border:1px solid #e2e8f0}
+.table-modern{width:100%;border-collapse:collapse}
+.table-modern th{background:#f1f5f9;text-align:left;padding:.85rem;font-weight:700;color:#475569}
+.table-modern td{padding:.85rem;border-top:1px solid #e2e8f0}
+.table-modern tbody tr:hover{background:rgba(99,102,241,.04)}
+.badge{padding:.25rem .6rem;border-radius:999px;font-size:.75rem;font-weight:700}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-amber{background:#fef3c7;color:#92400e}
+.panel-header-indigo{background:linear-gradient(135deg,#4f46e5,#2563eb)}
+.panel-header-emerald{background:linear-gradient(135deg,#059669,#0d9488)}
+</style>
+{% endblock %}

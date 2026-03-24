@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}{{ teacher.name }} – Mirror Science Academy{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden py-12 md:py-16 px-4 md:px-6">
+
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-[650px] h-[650px] bg-indigo-400/18 blur-[140px] rounded-full -top-40 -left-40 animate-float"></div>
+        <div class="absolute w-[600px] h-[600px] bg-emerald-400/16 blur-[140px] rounded-full -bottom-40 -right-40 animate-float2"></div>
+    </div>
+
+    <div class="max-w-5xl mx-auto relative z-10 space-y-10">
+
+        <a href="{% url 'core:teacher_list' %}" class="inline-flex items-center gap-2 text-indigo-700 hover:text-indigo-900 font-semibold transition">
+            <i class="fas fa-arrow-left"></i> Back to Teachers
+        </a>
+
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header text-white px-8 md:px-10 py-12 relative">
+                <div class="panel-shine"></div>
+                <div class="flex flex-col md:flex-row items-center gap-6 md:gap-8 relative z-10">
+                    <div class="avatar-detail">
+                        <i class="fas fa-chalkboard-teacher text-5xl md:text-6xl text-white"></i>
+                    </div>
+                    <div class="text-center md:text-left">
+                        <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white drop-shadow-sm">
+                            {{ teacher.name }}
+                        </h1>
+                        <p class="text-blue-100/90 mt-2 text-base md:text-lg">
+                            {% if teacher.teacher_type == 'play_to_8' %}Play to 8th • Class Teacher{% else %}9th–12th • Subject Specialist{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="p-10 space-y-10">
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                    <div class="info-tile">
+                        <span class="label">Phone</span>
+                        <span class="value">{{ teacher.phone|default:"—" }}</span>
+                    </div>
+
+                    <div class="info-tile">
+                        <span class="label">Email</span>
+                        <span class="value break-all">{{ teacher.email|default:"—" }}</span>
+                    </div>
+
+                    {% if teacher.join_date %}
+                    <div class="info-tile">
+                        <span class="label">Joined On</span>
+                        <span class="value">{{ teacher.join_date|date:"d F Y" }}</span>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Assignments -->
+                <div class="assignment-box">
+                    <h3 class="section-title">Assignments</h3>
+
+                    {% if teacher.teacher_type == 'play_to_8' %}
+                        <div class="flex flex-wrap gap-3">
+                            {% for g in teacher.grades.all %}
+                                <span class="badge-indigo">{{ g.name }}</span>
+                            {% empty %}
+                                <p class="text-slate-500 italic">No grades assigned yet.</p>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="space-y-4">
+                            {% for tgs in teacher.teachergradesubject_set.all %}
+                            <div class="assignment-row">
+                                <span>{{ tgs.grade.name }} – {{ tgs.subject.name }}</span>
+                                <span class="badge-green">{{ tgs.percentage_of_fee }}%</span>
+                            </div>
+                            {% empty %}
+                                <p class="text-slate-500 italic">No assignments configured.</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-5 pt-6 border-t">
+                    <a href="{% url 'core:edit_teacher' teacher.id %}" class="btn-primary">
+                        Edit Profile
+                    </a>
+
+                    <form method="post" action="{% url 'core:teacher_delete' teacher.id %}">
+                        {% csrf_token %}
+                        <button class="btn-danger">Delete</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        <p class="text-center text-slate-500 text-sm">
+            Mirror Science Academy • Faculty Profile • {{ today|date:"d F Y" }}
+        </p>
+    </div>
+</div>
+
+<style>
+
+/* Floating lights */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(40px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+.animate-float{animation:float 14s infinite ease-in-out}
+.animate-float2{animation:float2 16s infinite ease-in-out}
+
+.glass-panel{background:rgba(255,255,255,.78);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.5);box-shadow:0 25px 60px -15px rgba(79,70,229,.2)}
+.panel-header{background:linear-gradient(135deg,#4f46e5,#2563eb);position:relative;overflow:hidden}
+.panel-shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(255,255,255,.3),transparent);animation:panelShine 8s infinite}
+@keyframes panelShine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+.avatar-detail{width:100px;height:100px;border-radius:1.5rem;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.35)}
+
+/* Tiles */
+.info-tile{
+    background:rgba(255,255,255,.65);
+    padding:1.3rem;
+    border-radius:1rem;
+    border:1px solid rgba(255,255,255,.5);
+}
+.label{font-size:.8rem; text-transform:uppercase; color:#64748b; display:block}
+.value{font-size:1.3rem; font-weight:700; color:#1e293b}
+
+/* Assignments */
+.assignment-box{background:rgba(255,255,255,.6); padding:1.5rem; border-radius:1rem}
+.assignment-row{display:flex; justify-content:space-between; background:white; padding:1rem; border-radius:.8rem}
+
+.badge-indigo{background:#eef2ff; padding:.4rem .8rem; border-radius:999px; font-weight:600; color:#3730a3}
+.badge-green{background:#ecfdf5; padding:.4rem .8rem; border-radius:999px; font-weight:600; color:#065f46}
+
+/* Buttons */
+.btn-primary{
+    background:linear-gradient(135deg,#4f46e5,#2563eb);
+    color:white;
+    padding:.8rem 1.6rem;
+    border-radius:.9rem;
+    font-weight:700;
+    box-shadow:0 10px 25px rgba(79,70,229,.35);
+}
+.btn-danger{
+    background:linear-gradient(135deg,#dc2626,#b91c1c);
+    color:white;
+    padding:.8rem 1.6rem;
+    border-radius:.9rem;
+    font-weight:700;
+}
+
+</style>
+{% endblock %}

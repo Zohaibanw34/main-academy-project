@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Subject – Mirror Science Academy{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-12 md:py-16 px-4 md:px-6 relative overflow-hidden">
+
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-[600px] h-[600px] bg-indigo-400/18 blur-[120px] rounded-full -top-32 -left-32 animate-float"></div>
+        <div class="absolute w-[500px] h-[500px] bg-cyan-400/16 blur-[120px] rounded-full -bottom-40 -right-32 animate-float2"></div>
+    </div>
+
+    <div class="w-full max-w-xl relative z-10">
+        <div class="glass-panel-subject relative rounded-3xl overflow-hidden shadow-2xl border border-white/50">
+
+            <div class="panel-header text-white py-12 px-8 text-center relative">
+                <div class="panel-shine"></div>
+                <i class="fas fa-atom text-6xl mb-5 block animate-pulse-slow relative z-10 text-white/95"></i>
+                <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight relative z-10">
+                    Add New Subject
+                </h1>
+                <p class="mt-3 text-blue-100/90 text-base relative z-10">
+                    For teachers and students
+                </p>
+            </div>
+
+            <!-- Form -->
+            <div class="p-10">
+
+                <form method="post" class="space-y-7">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="p-5 rounded-xl bg-rose-50 border-l-4 border-rose-500 text-rose-800">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-2">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span class="text-rose-600">*</span>
+                            {% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <p class="text-sm text-rose-600 mt-2">{{ field.errors }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="pt-6 text-center">
+                        <button type="submit"
+                                class="submit-btn inline-flex items-center gap-3 px-12 py-4 text-white font-bold text-lg rounded-full">
+                            <i class="fas fa-flask"></i>
+                            Create Subject
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+
+/* Floating background */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(40px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+.animate-float{animation:float 12s ease-in-out infinite}
+.animate-float2{animation:float2 14s ease-in-out infinite}
+
+.glass-panel-subject{
+    background:rgba(255,255,255,.8);
+    backdrop-filter:blur(24px);
+    border:1px solid rgba(255,255,255,.5);
+    box-shadow:0 25px 60px -15px rgba(79,70,229,.25);
+    transition:transform .3s, box-shadow .3s;
+}
+.glass-panel-subject:hover{ box-shadow:0 30px 70px -10px rgba(79,70,229,.3); }
+.panel-header{ background:linear-gradient(135deg,#4f46e5,#2563eb); position:relative; overflow:hidden; }
+.panel-shine{ position:absolute; inset:0; background:linear-gradient(110deg,transparent,rgba(255,255,255,.3),transparent); animation:panelShine 8s infinite; }
+@keyframes panelShine{ 0%{transform:translateX(-100%)} 60%,100%{transform:translateX(100%)} }
+
+/* Inputs */
+input, textarea, select{
+    width:100%;
+    padding:.9rem 1.2rem;
+    border-radius:1rem;
+    border:1px solid #cbd5e1;
+    background:rgba(255,255,255,.85);
+    transition:.25s;
+}
+input:focus, textarea:focus, select:focus{
+    outline:none;
+    border-color:#6366f1;
+    box-shadow:0 0 0 3px rgba(99,102,241,.3);
+    transform:scale(1.01);
+}
+
+/* Button glow */
+.submit-btn{
+    background:linear-gradient(135deg,#4f46e5,#2563eb);
+    box-shadow:0 10px 25px rgba(79,70,229,.35);
+    transition:.3s;
+}
+.submit-btn:hover{
+    transform:translateY(-2px) scale(1.05);
+    box-shadow:0 18px 45px rgba(79,70,229,.5);
+}
+
+/* Icon animation */
+@keyframes pulse-slow{
+    0%,100%{opacity:.7; transform:scale(1)}
+    50%{opacity:1; transform:scale(1.1)}
+}
+.animate-pulse-slow{animation:pulse-slow 7s infinite}
+
+</style>
+
+{% endblock %}

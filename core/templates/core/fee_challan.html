@@ -1,0 +1,210 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mirror Science Academy – Fee Challan {{ challan.due_date|date:"F Y" }}</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+@page { size:A4 portrait; margin:14mm 12mm 16mm 12mm; }
+
+body{
+    font-family:'Inter',Arial,sans-serif;
+    background:#f1f5f9;
+    color:#0f172a;
+    font-size:11.2pt;
+}
+
+.challan{
+    background:#fff;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+    overflow:hidden;
+    page-break-after:always;
+    position:relative;
+}
+
+/* Header */
+.header{
+    background:linear-gradient(135deg,#1e40af,#2563eb);
+    color:white;
+    padding:20px 24px;
+    text-align:center;
+}
+
+.academy-name{
+    font-family:'Playfair Display',serif;
+    font-size:24pt;
+    font-weight:800;
+    letter-spacing:.5px;
+}
+
+.subtitle{font-size:12pt;margin-top:3px}
+
+/* Content */
+.content{padding:24px 26px}
+
+.section-title{
+    font-size:11pt;
+    font-weight:800;
+    color:#1e40af;
+    margin-bottom:12px;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:140px 1fr;
+    gap:10px 18px;
+}
+
+.label{
+    font-weight:700;
+    color:#475569;
+    text-align:right;
+}
+
+.value{
+    padding:7px 12px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:6px;
+    font-weight:600;
+}
+
+/* Amount */
+.amount-box{
+    margin:26px 0;
+    border:2px solid #f59e0b;
+    background:linear-gradient(to bottom,#fff7ed,#fffbeb);
+    border-radius:12px;
+    padding:22px;
+    text-align:center;
+}
+
+.amount-label{
+    font-weight:800;
+    color:#92400e;
+    letter-spacing:.5px;
+}
+
+.amount{
+    font-size:36pt;
+    font-weight:900;
+    color:#b45309;
+    margin-top:6px;
+}
+
+/* Notice */
+.notice{
+    background:#fef2f2;
+    border-left:5px solid #ef4444;
+    padding:12px 16px;
+    border-radius:6px;
+    margin-bottom:22px;
+    color:#7f1d1d;
+    font-size:10.2pt;
+}
+
+/* Footer */
+.footer{
+    background:#f1f5f9;
+    padding:14px 20px;
+    text-align:center;
+    font-size:9.6pt;
+    border-top:1px solid #e2e8f0;
+}
+
+.thanks{
+    font-family:'Playfair Display',serif;
+    font-size:13pt;
+    font-weight:700;
+    color:#1e40af;
+    margin-bottom:5px;
+}
+
+/* Stamp */
+.stamp{
+    position:absolute;
+    bottom:26px;
+    right:22px;
+    transform:rotate(-11deg);
+    opacity:.65;
+}
+
+.stamp-inner{
+    border:2px dashed #475569;
+    padding:8px 24px;
+    font-family:Courier,monospace;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+/* Print */
+@media print{
+    body{background:white}
+    .challan{border:none;border-radius:0}
+}
+</style>
+</head>
+
+<body>
+
+<div class="challan">
+
+<div class="header">
+    <div class="academy-name">Mirror Science Academy</div>
+    <div class="subtitle">Fee Challan – {{ challan.due_date|date:"F Y" }}</div>
+</div>
+
+<div class="content">
+
+<div class="section-title">Student Information</div>
+
+<div class="info-grid">
+<div class="label">Student Name</div>
+<div class="value">{{ challan.student.first_name }} {{ challan.student.last_name }}</div>
+
+<div class="label">Roll Number</div>
+<div class="value">{{ challan.student.roll_no|default:"—" }}</div>
+
+<div class="label">Class / Grade</div>
+<div class="value">{{ challan.student.grade.name }}</div>
+
+<div class="label">Due Date</div>
+<div class="value" style="color:#dc2626;font-weight:800">{{ challan.due_date|date:"d F Y" }}</div>
+</div>
+
+<div class="amount-box">
+<div class="amount-label">TOTAL FEE PAYABLE</div>
+<div class="amount">Rs. {{ challan.amount|intcomma }}</div>
+</div>
+
+<div class="notice">
+<strong>Important:</strong> Please pay before the due date to avoid late fee surcharge. Timely payment supports uninterrupted academic services.
+</div>
+
+<div style="font-size:10pt;color:#334155;margin-bottom:20px">
+<strong>Payment Methods:</strong><br>
+Bank Transfer • EasyPaisa / JazzCash • Cash / Cheque at Accounts Office
+</div>
+
+</div>
+
+<div class="footer">
+<div class="thanks">Thank you for being part of Mirror Science Academy</div>
+<div>Generated on {{ today|date:"d-m-Y" }} • Official Document • Bahawalpur</div>
+</div>
+
+<div class="stamp">
+<div class="stamp-inner">OFFICIAL CHALLAN</div>
+</div>
+
+</div>
+
+</body>
+</html>

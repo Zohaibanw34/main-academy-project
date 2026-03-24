@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Staff List – Mirror Science Academy{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden py-12 md:py-16 px-4 md:px-6">
+
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-[650px] h-[650px] bg-indigo-400/18 blur-[140px] rounded-full -top-40 -left-40 animate-float"></div>
+        <div class="absolute w-[600px] h-[600px] bg-violet-400/16 blur-[140px] rounded-full -bottom-40 -right-40 animate-float2"></div>
+    </div>
+
+    <div class="max-w-6xl mx-auto relative z-10 space-y-10">
+
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+            <div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-800 tracking-tight">Non-Teaching Staff</h1>
+                <p class="mt-3 text-lg text-slate-600">Support Team • {{ staff_list|length }} members</p>
+            </div>
+            <a href="{% url 'core:add_staff' %}" class="btn-hero"><i class="fas fa-user-plus"></i> Add New Staff</a>
+        </div>
+
+        {% if messages %}
+        <div class="space-y-3">
+            {% for message in messages %}
+            <div class="alert-card {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
+                <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} text-xl"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header flex items-center gap-5">
+                <div class="panel-shine"></div>
+                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center border border-white/30 relative z-10">
+                    <i class="fas fa-user-tie text-2xl text-white"></i>
+                </div>
+                <div class="relative z-10">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white">All Staff Members</h2>
+                    <p class="text-blue-100/90 mt-1">Administrative & Support</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                {% if staff_list %}
+                <table class="w-full">
+                    <thead class="bg-slate-100/80">
+                        <tr>
+                            <th class="th">Name</th>
+                            <th class="th">Role</th>
+                            <th class="th">Contact</th>
+                            <th class="th">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200/60">
+                        {% for s in staff_list %}
+                        <tr class="row-hover">
+                            <td class="td font-semibold text-slate-800">{{ s.name }}</td>
+                            <td class="td text-slate-600">{{ s.role|default:"—" }}</td>
+                            <td class="td text-slate-600">
+                                {% if s.phone %}{{ s.phone }}{% endif %}
+                                {% if s.phone and s.email %} • {% endif %}
+                                {% if s.email %}{{ s.email }}{% endif %}
+                                {% if not s.phone and not s.email %}—{% endif %}
+                            </td>
+                            <td class="td">
+                                <form method="post" action="{% url 'core:staff_delete' s.id %}" onsubmit="return confirm('Delete {{ s.name }}?');" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-rose-600 hover:text-rose-800 font-semibold"><i class="fas fa-trash-alt mr-1"></i> Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="p-16 text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-slate-200/80 flex items-center justify-center"><i class="fas fa-users-slash text-4xl text-slate-400"></i></div>
+                    <p class="text-xl font-medium text-slate-600 mb-6">No staff members added yet.</p>
+                    <a href="{% url 'core:add_staff' %}" class="btn-hero">Add First Staff Member</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <p class="text-center text-slate-500 text-sm pt-6">Mirror Science Academy • Staff Management</p>
+    </div>
+</div>
+
+<style>
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(40px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+.animate-float{animation:float 14s infinite ease-in-out}
+.animate-float2{animation:float2 16s infinite ease-in-out}
+
+.glass-panel{ background:rgba(255,255,255,.78); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.5); box-shadow:0 25px 60px -15px rgba(79,70,229,.2); }
+.panel-header{ background:linear-gradient(135deg,#4f46e5,#6366f1); padding:2rem 2.5rem; position:relative; overflow:hidden; }
+.panel-shine{ position:absolute; inset:0; background:linear-gradient(110deg,transparent,rgba(255,255,255,.3),transparent); animation:panelShine 8s infinite; }
+@keyframes panelShine{ 0%{transform:translateX(-100%)} 60%,100%{transform:translateX(100%)} }
+
+.th{ padding:1rem 1.5rem; text-transform:uppercase; font-size:.75rem; font-weight:700; color:#475569; }
+.td{ padding:1.2rem 1.5rem; }
+.row-hover:hover{ background:rgba(99,102,241,.06); }
+
+.btn-hero{ display:inline-flex; align-items:center; gap:.6rem; padding:1rem 1.75rem; font-weight:700; color:white; background:linear-gradient(135deg,#4f46e5,#2563eb); border-radius:1rem; box-shadow:0 12px 28px rgba(79,70,229,.35); transition:transform .25s; }
+.btn-hero:hover{ transform:translateY(-3px); }
+
+.alert-card{ padding:1rem 1.25rem; border-radius:1rem; display:flex; gap:12px; align-items:center; }
+.alert-success{ background:rgba(16,185,129,.12); border:1px solid #34d399; color:#065f46; }
+.alert-error{ background:rgba(244,63,94,.1); border:1px solid #fb7185; color:#9f1239; }
+</style>
+{% endblock %}

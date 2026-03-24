@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}
+{% if is_edit %}Edit Student{% else %}Add Student{% endif %} – Mirror Science Academy
+{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="min-h-screen flex items-center justify-center py-20 px-6 relative overflow-hidden bg-[#02010a] font-['Inter']">
+
+    <!-- background -->
+    <div class="absolute inset-0 z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-blue-600/10 rounded-full blur-[120px] animate-pulse"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-indigo-600/10 rounded-full blur-[120px] animate-pulse delay-1000"></div>
+    </div>
+
+    <div class="w-full max-w-4xl relative z-10 animate-fade-in-up">
+
+        <div class="relative group p-[1px] rounded-[40px] overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 animate-spin-slow opacity-30"></div>
+
+            <div class="relative rounded-[39px] bg-[#0b0b1a]/90 backdrop-blur-3xl overflow-hidden">
+
+                <div class="flex flex-col lg:flex-row">
+
+                    <!-- LEFT PANEL -->
+                    <div class="lg:w-1/3 p-10 bg-blue-950/20 border-r border-white/5 flex flex-col justify-between">
+                        <div>
+                            <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center mb-8">
+                                <i class="fas fa-user-graduate text-4xl text-white"></i>
+                            </div>
+                            <h2 class="text-white font-['Orbitron'] text-xl tracking-[0.2em] mb-4">ENROLLMENT</h2>
+                        </div>
+                    </div>
+
+                    <!-- FORM -->
+                    <div class="lg:w-2/3 p-12 md:p-16">
+                        <header class="mb-10">
+                            <h1 class="text-5xl font-black text-white">
+                                {% if is_edit %}Edit <span class="text-blue-400">Student</span>
+                                {% else %}New <span class="text-blue-400">Student</span>{% endif %}
+                            </h1>
+                        </header>
+
+                        <form method="post" class="space-y-7">
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                            <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-200 text-xs">
+                                {{ form.non_field_errors }}
+                            </div>
+                            {% endif %}
+
+                            <div class="grid grid-cols-1 gap-6">
+                                {% for field in form %}
+                                <div class="relative group">
+                                    <label class="block mb-2 text-[10px] font-bold uppercase text-blue-300/60">
+                                        {{ field.label }}
+                                        {% if field.field.required %}<span class="text-blue-500">*</span>{% endif %}
+                                    </label>
+
+                                    {{ field|add_class:"w-full px-6 py-4 bg-white/[0.03] border border-white/10 rounded-2xl text-white" }}
+
+                                    {% if field.errors %}
+                                    <p class="mt-2 text-[10px] text-rose-400 font-bold">
+                                        {{ field.errors|striptags }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="pt-8 flex flex-col sm:flex-row gap-4">
+                                <button type="submit"
+                                        class="flex-[2] bg-blue-600 hover:bg-blue-500 text-white font-bold py-5 rounded-2xl">
+                                    {% if is_edit %}Update Student{% else %}Create Student{% endif %}
+                                </button>
+
+                                {% if is_edit and student %}
+                                    <a href="{% url 'core:student_detail' student.id %}"
+                                       class="flex-1 py-5 rounded-2xl bg-white/5 border border-white/10 text-white/70 text-center">
+                                       Cancel
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'core:student_list' %}"
+                                       class="flex-1 py-5 rounded-2xl bg-white/5 border border-white/10 text-white/70 text-center">
+                                       Cancel
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+@keyframes fadeInUp { from { opacity:0; transform:translateY(40px);} to {opacity:1; transform:translateY(0);} }
+@keyframes spin-slow { from { transform:rotate(0);} to { transform:rotate(360deg);} }
+
+.animate-fade-in-up { animation: fadeInUp 1s ease forwards; }
+.animate-spin-slow { animation: spin-slow 10s linear infinite; }
+</style>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mirror Science Academy – Fee Challans</title>
+
+<style>
+@page { size:A4; margin:10mm; }
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    font-size:10pt;
+    margin:0;
+    background:white;
+}
+
+.page{
+    page-break-after:always;
+    page-break-inside:avoid;
+    height:277mm;
+    min-height:277mm;
+    max-height:277mm;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    gap:8px;
+    box-sizing:border-box;
+    overflow:hidden;
+}
+.page.new-page{
+    page-break-before:always;
+}
+
+.page-break-force{
+    page-break-after:always;
+    height:0;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    visibility:hidden;
+}
+
+.slip{
+    width:100%;
+    max-width:85mm;
+    margin:0 auto;
+    border:1.5px solid #1e293b;
+    padding:10px 12px;
+    box-sizing:border-box;
+    flex:0 0 87mm;
+    min-height:87mm;
+    max-height:87mm;
+    height:87mm;
+    page-break-inside:avoid;
+}
+
+.slip:last-child{
+    margin-bottom:0;
+}
+
+.header{
+    text-align:center;
+    border-bottom:1px solid #1e293b;
+    padding-bottom:5px;
+    margin-bottom:6px;
+}
+
+.academy-name{
+    font-size:12pt;
+    font-weight:800;
+}
+
+.subtitle{
+    font-size:10pt;
+}
+
+.info{
+    font-size:10pt;
+    margin-bottom:6px;
+    line-height:1.4;
+}
+
+.amount-box{
+    border:2px solid #000;
+    text-align:center;
+    padding:6px 8px;
+    margin:6px 0;
+    font-size:13pt;
+    font-weight:bold;
+}
+
+.footer{
+    border-top:1px solid #000;
+    margin-top:6px;
+    padding-top:4px;
+    font-size:9pt;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+{% for chunk in challan_chunks %}
+<div class="page{% if not forloop.first %} new-page{% endif %}">
+
+{% for challan in chunk %}
+{% if challan %}
+<div class="slip">
+<div class="header">
+<div class="academy-name">Mirror Science Academy</div>
+<div class="subtitle">Fee Challan – {{ challan.due_date|date:"F Y" }}</div>
+</div>
+<div class="info">
+<strong>Student:</strong> {{ challan.student.first_name }} {{ challan.student.last_name }}<br>
+<strong>Roll No:</strong> {{ challan.student.roll_no|default:"—" }}<br>
+<strong>Class:</strong> {{ challan.student.grade.name|default:"—" }}<br>
+<strong>Due Date:</strong> {{ challan.due_date|date:"d F Y" }}
+</div>
+<div class="amount-box">Rs. {{ challan.amount|intcomma }}</div>
+<div class="footer">Signature / Stamp</div>
+</div>
+{% endif %}
+{% endfor %}
+
+</div>
+<div class="page-break-force"></div>
+{% endfor %}
+
+</body>
+</html>

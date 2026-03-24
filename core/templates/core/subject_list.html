@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Subjects – Mirror Science Academy{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden py-12 md:py-16 px-4 md:px-6">
+
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-[650px] h-[650px] bg-indigo-400/18 blur-[140px] rounded-full -top-40 -left-40 animate-float"></div>
+        <div class="absolute w-[600px] h-[600px] bg-emerald-400/16 blur-[140px] rounded-full -bottom-40 -right-40 animate-float2"></div>
+    </div>
+
+    <div class="max-w-6xl mx-auto relative z-10 space-y-10">
+
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+            <div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-800 tracking-tight">Subjects</h1>
+                <p class="mt-3 text-lg text-slate-600">Grade 9–12 • {{ subjects|length }} total</p>
+            </div>
+            <a href="{% url 'core:add_subject' %}" class="btn-hero">
+                <i class="fas fa-book-medical"></i>
+                Add New Subject
+            </a>
+        </div>
+
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header">
+                <div class="panel-shine"></div>
+                <h2 class="text-2xl md:text-3xl font-bold text-white relative z-10">All Subjects</h2>
+                <p class="text-blue-100/90 mt-1 relative z-10">Enrollment & salary calculations</p>
+            </div>
+
+            <div class="p-8 md:p-10">
+                {% if subjects %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                    {% for s in subjects %}
+                    <div class="subject-card group">
+
+                        <div class="flex items-center gap-4">
+                            <div class="subject-icon">
+                                {{ s.name|slice:":1"|upper }}
+                            </div>
+
+                            <div>
+                                <p class="font-semibold text-slate-800 text-lg">{{ s.name }}</p>
+                                {% if s.code %}
+                                <p class="text-sm text-slate-500">Code: {{ s.code }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <form method="post"
+                              action="{% url 'core:subject_delete' s.id %}"
+                              class="opacity-0 group-hover:opacity-100 transition"
+                              onsubmit="return confirm('Delete subject “{{ s.name }}”?');">
+                            {% csrf_token %}
+                            <button class="delete-btn">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+
+                    </div>
+                    {% endfor %}
+
+                </div>
+                {% else %}
+                <div class="text-center py-16">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-slate-200/80 flex items-center justify-center"><i class="fas fa-book-open text-4xl text-slate-400"></i></div>
+                    <p class="text-xl font-medium text-slate-600 mb-6">No subjects added yet.</p>
+                    <a href="{% url 'core:add_subject' %}" class="btn-hero">Create First Subject</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <p class="text-center text-slate-500 text-sm pt-6">Mirror Science Academy • {{ today|date:"F Y" }}</p>
+    </div>
+</div>
+
+<style>
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(40px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+.animate-float{animation:float 14s infinite ease-in-out}
+.animate-float2{animation:float2 16s infinite ease-in-out}
+
+.glass-panel{ background:rgba(255,255,255,.78); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,.5); box-shadow:0 25px 60px -15px rgba(79,70,229,.2); }
+.panel-header{ background:linear-gradient(135deg,#4f46e5,#2563eb); padding:2rem 2.5rem; position:relative; overflow:hidden; }
+.panel-shine{ position:absolute; inset:0; background:linear-gradient(110deg,transparent,rgba(255,255,255,.3),transparent); animation:panelShine 8s infinite; }
+@keyframes panelShine{ 0%{transform:translateX(-100%)} 60%,100%{transform:translateX(100%)} }
+
+.subject-card{ display:flex; justify-content:space-between; align-items:center; padding:1.25rem 1.5rem; border-radius:1.25rem; background:rgba(255,255,255,.75); border:1px solid rgba(255,255,255,.5); transition:transform .25s, box-shadow .25s; }
+.subject-card:hover{ transform:translateY(-4px); box-shadow:0 16px 40px rgba(79,70,229,.18); }
+.subject-icon{ width:48px; height:48px; border-radius:1rem; background:linear-gradient(135deg,#eef2ff,#e0e7ff); display:flex; align-items:center; justify-content:center; font-weight:800; color:#4338ca; font-size:1.1rem; }
+.btn-hero{ display:inline-flex; align-items:center; gap:.6rem; padding:1rem 1.75rem; font-weight:700; color:white; background:linear-gradient(135deg,#4f46e5,#2563eb); border-radius:1rem; box-shadow:0 12px 28px rgba(79,70,229,.35); transition:transform .25s; }
+.btn-hero:hover{ transform:translateY(-3px); }
+.delete-btn{ padding:.5rem .65rem; border-radius:.65rem; color:#dc2626; transition:background .2s; }
+.delete-btn:hover{ background:#fee2e2; }
+</style>
+{% endblock %}

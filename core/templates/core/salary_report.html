@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Salary Report – Mirror Science Academy{% endblock %}
+
+{% block content %}
+<div class="min-h-screen relative overflow-hidden py-12 md:py-16 px-4 md:px-6">
+
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute w-[650px] h-[650px] bg-indigo-400/18 blur-[140px] rounded-full -top-40 -left-40 animate-float"></div>
+        <div class="absolute w-[600px] h-[600px] bg-blue-400/16 blur-[140px] rounded-full -bottom-40 -right-40 animate-float2"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto relative z-10 space-y-10">
+
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 no-print">
+            <div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-800 tracking-tight">Salary Report</h1>
+                <p class="mt-3 text-lg text-slate-600">{{ period_month_name|default:"" }} {{ period_year|default:"" }}</p>
+            </div>
+            <button onclick="window.print()" class="btn-hero-salary flex items-center gap-3">
+                <i class="fas fa-print"></i> Print / Export
+            </button>
+        </div>
+
+        <div class="glass-panel no-print overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header px-10 py-10 text-white relative">
+                <div class="panel-shine"></div>
+                <div class="flex items-center justify-center gap-5 relative z-10">
+                    <div class="icon-box">
+                        <i class="fas fa-calendar-alt text-3xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-black">Select Salary Period</h2>
+                        <p class="text-blue-100">Choose month & year</p>
+                    </div>
+                </div>
+            </div>
+
+            <form method="get" class="p-10 flex flex-wrap gap-6 items-end">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="label">Month</label>
+                    <select name="m" class="input">
+                        {% for m_val, m_label in month_options %}
+                        <option value="{{ m_val }}" {% if period_month == m_val %}selected{% endif %}>{{ m_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="flex-1 min-w-[160px]">
+                    <label class="label">Year</label>
+                    <input type="number" name="y" value="{{ period_year }}" class="input">
+                </div>
+
+                <button type="submit" class="btn-hero-salary">
+                    <i class="fas fa-arrow-right mr-2"></i> Load Report
+                </button>
+            </form>
+
+        </div>
+
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header text-white px-10 py-8 relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-2xl md:text-3xl font-bold relative z-10">Combined Financial Summary</h2>
+            </div>
+
+            <div class="p-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="stat-card">
+                    <p>Total Fee</p>
+                    <h3>Rs. {{ total_fee_combined|floatformat:0 }}</h3>
+                </div>
+                <div class="stat-card">
+                    <p>Academy Share</p>
+                    <h3 class="text-indigo-700">Rs. {{ academy_share_combined|floatformat:0 }}</h3>
+                </div>
+                <div class="stat-card">
+                    <p>Teachers Pool</p>
+                    <h3 class="text-emerald-700">Rs. {{ teachers_pool_combined|floatformat:0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Play to 8th Section -->
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header panel-header-indigo px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-xl md:text-2xl font-bold relative z-10">Play to 8th – Salary</h2>
+                <p class="text-blue-100/90 mt-1 relative z-10">Total fee: Rs. {{ play_to_8_fee_total|floatformat:0 }} • Academy 30%: Rs. {{ play_to_8_academy_share|floatformat:0 }} • Teachers 70%: Rs. {{ play_to_8_teachers_pool|floatformat:0 }}</p>
+            </div>
+            <div class="p-6 md:p-8 overflow-x-auto">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    <input type="hidden" name="period_month" value="{{ period_month }}">
+                    <input type="hidden" name="period_year" value="{{ period_year }}">
+                    <table class="w-full salary-table">
+                        <thead>
+                            <tr>
+                                <th class="salary-th">Teacher</th>
+                                <th class="salary-th">Students</th>
+                                <th class="salary-th">Calculated</th>
+                                <th class="salary-th no-print">Amount (override)</th>
+                                <th class="salary-th no-print">Taken (deduct)</th>
+                                <th class="salary-th">Net</th>
+                                <th class="salary-th">Salary</th>
+                                <th class="salary-th">Status</th>
+                                <th class="salary-th no-print">Given</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in play_to_8_with_amounts %}
+                            <tr>
+                                <td class="salary-td font-semibold">{{ row.teacher.name }}</td>
+                                <td class="salary-td">{{ row.student_count }}</td>
+                                <td class="salary-td">Rs. {{ row.calculated_salary|floatformat:0 }}</td>
+                                <td class="salary-td no-print">
+                                    <input type="number" step="0.01" name="amount_t{{ row.teacher.id }}" value="{% if row.amount_display is not None %}{{ row.amount_display }}{% endif %}" class="input input-sm w-28" min="0" placeholder="Auto">
+                                </td>
+                                <td class="salary-td no-print">
+                                    <input type="number" step="0.01" name="deduction_t{{ row.teacher.id }}" value="{{ row.advance_deduction }}" class="input input-sm w-24" min="0">
+                                </td>
+                                <td class="salary-td font-semibold">Rs. {{ row.net_salary|floatformat:0 }}</td>
+                                <td class="salary-td">Rs. {{ row.amount_display|floatformat:0 }}</td>
+                                <td class="salary-td">{% if row.is_paid %}<span class="text-emerald-600 font-semibold">Given</span>{% else %}<span class="text-amber-600 font-semibold">Pending</span>{% endif %}</td>
+                                <td class="salary-td no-print">
+                                    {% if row.is_paid %}
+                                    <button type="submit" name="mark_salary_not_given" value="{{ row.teacher.id }}" class="text-amber-600 font-semibold text-sm hover:underline">Not given</button>
+                                    {% else %}
+                                    <button type="submit" name="mark_salary_given" value="{{ row.teacher.id }}" class="text-emerald-600 font-semibold text-sm hover:underline">Mark given</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="salary-td text-slate-500" colspan="9">No Play–8th teachers.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if play_to_8_with_amounts %}
+                    <div class="flex flex-wrap gap-4 items-center no-print">
+                        <input type="text" name="notes_play_to_8" placeholder="Notes (optional)" class="input flex-1 min-w-[200px]" maxlength="255">
+                        <button type="submit" name="save_play_to_8" class="btn-hero-salary">Save Play to 8th</button>
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <!-- 9th to 12th Section -->
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50">
+            <div class="panel-header panel-header-emerald px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-xl md:text-2xl font-bold relative z-10">9th to 12th / 2nd Year – Salary</h2>
+                <p class="text-emerald-100/90 mt-1 relative z-10">Total fee: Rs. {{ fee_total_9_to_12|floatformat:0 }} • Academy 30%: Rs. {{ academy_share_9_to_12|floatformat:0 }} • Teachers 70%: Rs. {{ teachers_pool_9_to_12|floatformat:0 }}</p>
+            </div>
+            <div class="p-6 md:p-8 overflow-x-auto">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    <input type="hidden" name="period_month" value="{{ period_month }}">
+                    <input type="hidden" name="period_year" value="{{ period_year }}">
+                    <table class="w-full salary-table">
+                        <thead>
+                            <tr>
+                                <th class="salary-th">Teacher</th>
+                                <th class="salary-th">Students</th>
+                                <th class="salary-th no-print">% share</th>
+                                <th class="salary-th">Calculated</th>
+                                <th class="salary-th no-print">Deduct</th>
+                                <th class="salary-th">Net</th>
+                                <th class="salary-th">Status</th>
+                                <th class="salary-th no-print">Given</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for trow in teacher_rows %}
+                            <tr>
+                                <td class="salary-td font-semibold">{{ trow.teacher.name }}</td>
+                                <td class="salary-td">{{ trow.total_students }}</td>
+                                <td class="salary-td no-print">
+                                    <input type="number" step="0.01" name="pct_t{{ trow.teacher.id }}" value="{% if trow.entered_percentage is not None %}{{ trow.entered_percentage }}{% endif %}" class="input input-sm w-20" min="0" placeholder="%">
+                                </td>
+                                <td class="salary-td">{% if trow.total_calculated_salary is not None %}Rs. {{ trow.total_calculated_salary|floatformat:0 }}{% else %}—{% endif %}</td>
+                                <td class="salary-td no-print">
+                                    <input type="number" step="0.01" name="deduction_t{{ trow.teacher.id }}" value="{{ trow.advance_deduction|floatformat:2 }}" class="input input-sm w-24" min="0">
+                                </td>
+                                <td class="salary-td font-semibold">Rs. {{ trow.net_salary|floatformat:0 }}</td>
+                                <td class="salary-td">{% if trow.is_paid %}<span class="text-emerald-600 font-semibold">Given</span>{% else %}<span class="text-amber-600 font-semibold">Pending</span>{% endif %}</td>
+                                <td class="salary-td no-print">
+                                    {% if trow.is_paid %}
+                                    <button type="submit" name="mark_salary_not_given" value="{{ trow.teacher.id }}" class="text-amber-600 font-semibold text-sm hover:underline">Not given</button>
+                                    {% else %}
+                                    <button type="submit" name="mark_salary_given" value="{{ trow.teacher.id }}" class="text-emerald-600 font-semibold text-sm hover:underline">Mark given</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="salary-td text-slate-500" colspan="8">No 9th–12th teachers.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if teacher_rows %}
+                    <div class="flex flex-wrap gap-3 no-print">
+                        <button type="submit" name="calc_subject_wise" class="btn-hero-salary">Calculate &amp; Save subject-wise</button>
+                        <button type="submit" name="save_deductions_9_12" class="btn-hero-salary btn-secondary">Save deductions only</button>
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <!-- Academy spendings (from academy share) -->
+        <div class="glass-panel overflow-hidden rounded-3xl shadow-xl border border-white/50 no-print">
+            <div class="panel-header px-8 py-6 text-white relative">
+                <div class="panel-shine"></div>
+                <h2 class="text-xl md:text-2xl font-bold relative z-10">Academy spendings (from academy share)</h2>
+                <p class="text-blue-100/90 mt-1 relative z-10">Total spendings: Rs. {{ total_spendings|floatformat:0 }} • Remaining from academy share: Rs. {{ remaining_academy|floatformat:0 }}</p>
+            </div>
+            <div class="p-6 md:p-8">
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+                    <input type="hidden" name="period_month" value="{{ period_month }}">
+                    <input type="hidden" name="period_year" value="{{ period_year }}">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div>
+                            <label class="label">Principal charges</label>
+                            <input type="number" step="0.01" name="principal_charges" value="{{ academy_expense.principal_charges|floatformat:2 }}" class="input" min="0">
+                        </div>
+                        <div>
+                            <label class="label">Bills</label>
+                            <input type="number" step="0.01" name="bills" value="{{ academy_expense.bills|floatformat:2 }}" class="input" min="0">
+                        </div>
+                        <div>
+                            <label class="label">Ink charges</label>
+                            <input type="number" step="0.01" name="ink_charges" value="{{ academy_expense.ink_charges|floatformat:2 }}" class="input" min="0">
+                        </div>
+                        <div>
+                            <label class="label">Pages charges</label>
+                            <input type="number" step="0.01" name="pages_charges" value="{{ academy_expense.pages_charges|floatformat:2 }}" class="input" min="0">
+                        </div>
+                        <div>
+                            <label class="label">Other charges</label>
+                            <input type="number" step="0.01" name="other_charges" value="{{ academy_expense.other_charges|floatformat:2 }}" class="input" min="0">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label">Notes</label>
+                        <input type="text" name="academy_expense_notes" value="{{ academy_expense.notes|default:'' }}" class="input" maxlength="255" placeholder="Optional">
+                    </div>
+                    <p class="text-slate-600 font-medium">Total: Rs. {{ total_spendings|floatformat:0 }} • Remaining: Rs. {{ remaining_academy|floatformat:0 }}</p>
+                    <button type="submit" name="save_academy_expenses" class="btn-hero-salary">Save Spendings</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(40px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-40px)}}
+.animate-float{animation:float 14s infinite ease-in-out}
+.animate-float2{animation:float2 16s infinite ease-in-out}
+.glass-panel{background:rgba(255,255,255,.78);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.5);box-shadow:0 25px 60px -15px rgba(79,70,229,.2)}
+.panel-header{background:linear-gradient(135deg,#4f46e5,#2563eb);position:relative;overflow:hidden}
+.panel-shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(255,255,255,.3),transparent);animation:panelShine 8s infinite}
+@keyframes panelShine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+.icon-box{width:65px;height:65px;border-radius:999px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.4)}
+.btn-hero-salary{background:linear-gradient(135deg,#4f46e5,#2563eb);color:white;padding:.9rem 1.6rem;border-radius:1rem;font-weight:700;box-shadow:0 12px 28px rgba(79,70,229,.35);transition:transform .25s}
+.btn-hero-salary:hover{transform:translateY(-2px)}
+.label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.4rem;color:#475569}
+.input{width:100%;padding:.9rem 1.1rem;border:1px solid #cbd5e1;border-radius:.9rem;background:white;font-family:inherit}
+.stat-card{background:white;padding:1.5rem;border-radius:1rem;border:1px solid #e5e7eb;box-shadow:0 10px 30px rgba(0,0,0,.05)}
+.stat-card h3{font-size:1.6rem;font-weight:800;margin-top:.4rem}
+.panel-header-indigo{background:linear-gradient(135deg,#4f46e5,#2563eb)}
+.panel-header-emerald{background:linear-gradient(135deg,#059669,#0d9488)}
+.salary-th{padding:.75rem 1rem;text-align:left;font-size:.75rem;font-weight:700;color:#475569;text-transform:uppercase}
+.salary-td{padding:.75rem 1rem;border-top:1px solid #e2e8f0}
+.salary-table tbody tr:hover{background:rgba(99,102,241,.04)}
+.input-sm{padding:.5rem .6rem;font-size:.9rem}
+.btn-secondary{background:linear-gradient(135deg,#64748b,#475569) !important;box-shadow:0 10px 20px rgba(100,116,139,.3) !important}
+@media print{.no-print{display:none !important}}
+</style>
+
+{% endblock %}
